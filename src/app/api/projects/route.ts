@@ -1,19 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
-// TODO: Import projects and addProject from @/lib/store
+import { projects, addProject } from "@/lib/store";
 
-// TODO: Implement GET handler
-// - Return all projects as JSON
-// - Support ?status= query parameter to filter projects
 export async function GET(request: NextRequest) {
-  // Hint: const status = request.nextUrl.searchParams.get("status");
-  return NextResponse.json({ message: "TODO: Return projects" });
+  const status = request.nextUrl.searchParams.get("status");
+
+  if (status) {
+    const filtered = projects.filter((p) => p.status === status);
+    return NextResponse.json(filtered);
+  }
+
+  return NextResponse.json(projects);
 }
 
-// TODO: Implement POST handler
-// - Parse and validate the request body
-// - Required: title, description, status, ownerId
-// - Return 400 if validation fails
-// - Call addProject() and return 201
 export async function POST(request: NextRequest) {
-  return NextResponse.json({ message: "TODO: Create a project" }, { status: 501 });
+  const body = await request.json();
+
+  if (!body.title || typeof body.title !== "string") {
+    return NextResponse.json({ error: "title is required" }, { status: 400 });
+  }
+  if (!body.description || typeof body.description !== "string") {
+    return NextResponse.json({ error: "description is required" }, { status: 400 });
+  }
+  if (!["planning", "active", "completed"].includes(body.status)) {
+    return NextResponse.json({ error: "status must be planning, active, or completed" }, { status: 400 });
+  }
+  if (!body.ownerId || typeof body.ownerId !== "number") {
+    return NextResponse.json({ error: "ownerId is required" }, { status: 400 });
+  }
+
+  const project = addProject({
+    title: body.title,
+    description: body.description,
+    status: body.status,
+    ownerId: body.ownerId,
+  });
+  return NextResponse.json(project, { status: 201 });
 }

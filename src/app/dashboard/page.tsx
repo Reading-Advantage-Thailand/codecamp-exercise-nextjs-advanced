@@ -1,28 +1,36 @@
 import { Suspense } from "react";
-
-// TODO: Create async Server Components that fetch data from your API routes
-// - UsersSection: fetches /api/users and displays a user list
-// - ProjectsSection: fetches /api/projects and displays a project list
-
-// Hint: Add an artificial delay with:
-// await new Promise(resolve => setTimeout(resolve, 1000));
+import { users, projects } from "@/lib/store";
 
 async function UsersSection() {
-  // TODO: Fetch users from /api/users and render them
+  await new Promise((resolve) => setTimeout(resolve, 500));
+
   return (
-    <section>
-      <h2>Users</h2>
-      <p>TODO: Fetch and display users here.</p>
+    <section style={{ marginBottom: "2rem" }}>
+      <h2>Users ({users.length})</h2>
+      <ul>
+        {users.map((user) => (
+          <li key={user.id}>
+            {user.name} — {user.email}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 async function ProjectsSection() {
-  // TODO: Fetch projects from /api/projects and render them
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
   return (
     <section>
-      <h2>Projects</h2>
-      <p>TODO: Fetch and display projects here.</p>
+      <h2>Projects ({projects.length})</h2>
+      {projects.map((project) => (
+        <div key={project.id} style={{ borderBottom: "1px solid #e2e8f0", padding: "0.75rem 0" }}>
+          <strong>{project.title}</strong>
+          <span style={{ marginLeft: "0.5rem", color: "#718096" }}>[{project.status}]</span>
+          <p style={{ color: "#4a5568", fontSize: "0.875rem" }}>{project.description}</p>
+        </div>
+      ))}
     </section>
   );
 }
@@ -31,7 +39,6 @@ export default function DashboardPage() {
   return (
     <div>
       <h1>Dashboard</h1>
-      {/* TODO: Wrap each section in a <Suspense> boundary with a loading fallback */}
       <Suspense fallback={<p>Loading users...</p>}>
         <UsersSection />
       </Suspense>

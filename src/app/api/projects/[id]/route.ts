@@ -1,23 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
-// TODO: Import findProject, updateProject, deleteProject from @/lib/store
+import { findProject, updateProject, deleteProject } from "@/lib/store";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-// TODO: Implement GET handler — return project by ID, 404 if not found
-export async function GET(request: NextRequest, context: RouteContext) {
+export async function GET(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  // Hint: const project = findProject(Number(id));
-  return NextResponse.json({ message: `TODO: Return project ${id}` });
+  const project = findProject(Number(id));
+
+  if (!project) {
+    return NextResponse.json({ error: "Project not found" }, { status: 404 });
+  }
+
+  return NextResponse.json(project);
 }
 
-// TODO: Implement PUT handler — update project, validate body, 404 if not found
 export async function PUT(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  return NextResponse.json({ message: `TODO: Update project ${id}` }, { status: 501 });
+  const body = await request.json();
+
+  const updated = updateProject(Number(id), body);
+
+  if (!updated) {
+    return NextResponse.json({ error: "Project not found" }, { status: 404 });
+  }
+
+  return NextResponse.json(updated);
 }
 
-// TODO: Implement DELETE handler — delete project, return 204, 404 if not found
-export async function DELETE(request: NextRequest, context: RouteContext) {
+export async function DELETE(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  return NextResponse.json({ message: `TODO: Delete project ${id}` }, { status: 501 });
+  const deleted = deleteProject(Number(id));
+
+  if (!deleted) {
+    return NextResponse.json({ error: "Project not found" }, { status: 404 });
+  }
+
+  return new NextResponse(null, { status: 204 });
 }

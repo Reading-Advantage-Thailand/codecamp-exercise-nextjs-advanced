@@ -1,18 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-// TODO: Import users and addUser from @/lib/store
+import { users, addUser } from "@/lib/store";
 
-// TODO: Implement GET handler — return all users as JSON
 export async function GET() {
-  // Your code here
-  return NextResponse.json({ message: "TODO: Return all users" });
+  return NextResponse.json(users);
 }
 
-// TODO: Implement POST handler
-// - Parse the request body with request.json()
-// - Validate: name and email are required strings
-// - Return 400 if validation fails
-// - Call addUser() and return 201 with the new user
 export async function POST(request: NextRequest) {
-  // Your code here
-  return NextResponse.json({ message: "TODO: Create a user" }, { status: 501 });
+  const body = await request.json();
+
+  if (!body.name || typeof body.name !== "string") {
+    return NextResponse.json({ error: "name is required" }, { status: 400 });
+  }
+  if (!body.email || typeof body.email !== "string") {
+    return NextResponse.json({ error: "email is required" }, { status: 400 });
+  }
+
+  const user = addUser({ name: body.name, email: body.email });
+  return NextResponse.json(user, { status: 201 });
 }
