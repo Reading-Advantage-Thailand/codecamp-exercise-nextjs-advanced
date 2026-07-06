@@ -1,19 +1,38 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  // TODO: Log the request — method, pathname, timestamp
-  // Example: console.log(`[${new Date().toISOString()}] ${request.method} ${request.nextUrl.pathname}`)
+  
+  const timestamp = new Date().toISOString();
+  console.log(`[${timestamp}] ${request.method} ${request.nextUrl.pathname}`);
 
-  // TODO: Create a response and add a custom X-Request-Id header
-  // Hint: Use crypto.randomUUID() for the request ID
+ 
+  const requestId = request.headers.get('x-request-id') || `req-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
-  // TODO (optional): Check for Authorization header on /api/ routes
-  // If missing, return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const token = request.cookies.get('auth_token')?.value;
 
-  return NextResponse.next();
+  
+  if (request.nextUrl.pathname.startsWith('/dashboard')) {
+    if (!token) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
+  }
+
+  
+  const response = NextResponse.next();
+  
+  
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-Frame-Options', 'DENY');
+  
+  
+  response.headers.set('X-Request-Id', requestId);
+  
+  return response;
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/dashboard/:path*"],
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico).*)',
+  ],
 };
