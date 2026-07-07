@@ -1,18 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
-// TODO: Import users and addUser from @/lib/store
+// Import users and addUser from @/lib/store
+import { users, addUser } from "@/lib/store";
 
-// TODO: Implement GET handler — return all users as JSON
+// Implement GET handler — return all users as JSON
 export async function GET() {
-  // Your code here
-  return NextResponse.json({ message: "TODO: Return all users" });
+  return NextResponse.json(users, { status: 200 });
 }
 
-// TODO: Implement POST handler
-// - Parse the request body with request.json()
-// - Validate: name and email are required strings
-// - Return 400 if validation fails
-// - Call addUser() and return 201 with the new user
+// Implement POST handler
 export async function POST(request: NextRequest) {
-  // Your code here
-  return NextResponse.json({ message: "TODO: Create a user" }, { status: 501 });
+  try {
+    // Parse the request body with request.json()
+    const body = await request.json();
+    const { name, email } = body;
+
+    // Validate: name and email are required strings
+    if (!name || typeof name !== "string" || !email || typeof email !== "string") {
+      // Return 400 if validation fails
+      return NextResponse.json(
+        { error: "Validation failed: 'name' and 'email' are required strings." },
+        { status: 400 }
+      );
+    }
+
+    // Call addUser() and return 201 with the new user
+    const newUser = addUser({ name, email });
+    return NextResponse.json(newUser, { status: 201 });
+
+  } catch (error) {
+    // ป้องกันกรณีที่ยิง Body มั่วๆ มาแล้วทำให้ระบบ JSON.parse แครช
+    return NextResponse.json(
+      { error: "Invalid or malformed JSON payload" },
+      { status: 400 }
+    );
+  }
 }
