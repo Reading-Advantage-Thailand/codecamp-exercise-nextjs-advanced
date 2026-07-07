@@ -1,23 +1,113 @@
 import { NextRequest, NextResponse } from "next/server";
-// TODO: Import findProject, updateProject, deleteProject from @/lib/store
+import { findProject, updateProject, deleteProject } from "@/lib/store";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-// TODO: Implement GET handler — return project by ID, 404 if not found
 export async function GET(request: NextRequest, context: RouteContext) {
-  const { id } = await context.params;
-  // Hint: const project = findProject(Number(id));
-  return NextResponse.json({ message: `TODO: Return project ${id}` });
+  try {
+    const { id } = await context.params;
+    const projectId = Number(id);
+
+    if (isNaN(projectId)) {
+      return NextResponse.json(
+        { error: "Invalid project ID format. Must be a number." },
+        { status: 400 }
+      );
+    }
+
+    const project = findProject(projectId);
+
+    if (!project) {
+      return NextResponse.json(
+        { error: "Project not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json(project, { status: 200 });
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Internal Server Error" },
+      { status: 500 }
+    );
+  }
 }
 
-// TODO: Implement PUT handler — update project, validate body, 404 if not found
 export async function PUT(request: NextRequest, context: RouteContext) {
-  const { id } = await context.params;
-  return NextResponse.json({ message: `TODO: Update project ${id}` }, { status: 501 });
+  try {
+    const { id } = await context.params;
+    const projectId = Number(id);
+
+    if (isNaN(projectId)) {
+      return NextResponse.json(
+        { error: "Invalid project ID format. Must be a number." },
+        { status: 400 }
+      );
+    }
+
+    const body = await request.json();
+    const { title, description, status, ownerId } = body;
+
+    if (title === undefined && description === undefined && status === undefined && ownerId === undefined) {
+      return NextResponse.json(
+        { error: "Validation failed: At least one field must be provided for update." },
+        { status: 400 }
+      );
+    }
+
+    const existingProject = findProject(projectId);
+    if (!existingProject) {
+      return NextResponse.json(
+        { error: "Project not found" },
+        { status: 404 }
+      );
+    }
+
+    // Build a partial update object containing only the defined fields
+    const updateData: Record<string, any> = {};
+    if (title !== undefined) updateData.title = title;
+    if (description !== undefined) updateData.description = description;
+    if (status !== undefined) updateData.status = status;
+    if (ownerId !== undefined) updateData.ownerId = ownerId;
+
+    const updated = updateProject(projectId, updateData);
+    return NextResponse.json(updated, { status: 200 });
+
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Invalid request body or server error" },
+      { status: 400 }
+    );
+  }
 }
 
-// TODO: Implement DELETE handler — delete project, return 204, 404 if not found
 export async function DELETE(request: NextRequest, context: RouteContext) {
-  const { id } = await context.params;
-  return NextResponse.json({ message: `TODO: Delete project ${id}` }, { status: 501 });
+  try {
+    const { id } = await context.params;
+    const projectId = Number(id);
+
+    if (isNaN(projectId)) {
+      return NextResponse.json(
+        { error: "Invalid project ID format. Must be a number." },
+        { status: 400 }
+      );
+    }
+
+    const existingProject = findProject(projectId);
+    if (!existingProject) {
+      return NextResponse.json(
+        { error: "Project not found" },
+        { status: 404 }
+      );
+    }
+
+    deleteProject(projectId);
+    return new NextResponse(null, { status: 204 });
+
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Internal Server Error" },
+      { status: 500 }
+    );
+  }
 }
