@@ -3,13 +3,13 @@ import { Suspense } from "react";
 export const dynamic = "force-dynamic";
 
 interface User {
-  id: string;
+  id: number;
   name: string;
   email: string;
 }
 
 interface Project {
-  id: string;
+  id: number;
   title: string;
   description: string;
   status: string;
@@ -17,16 +17,13 @@ interface Project {
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 
-// Server Component that fetches data from /api/users
 async function UsersSection() {
-  // Add an artificial delay to demonstrate Suspense streaming skeleton
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
   try {
     const res = await fetch(`${BASE_URL}/api/users`, {
       cache: "no-store",
       headers: {
-        // Pass a mock token to satisfy any API authentication middleware constraints
         Authorization: "Bearer mock-token",
       },
     });
@@ -60,9 +57,7 @@ async function UsersSection() {
   }
 }
 
-// Server Component that fetches data from /api/projects
 async function ProjectsSection() {
-  // Add a slightly longer artificial delay
   await new Promise((resolve) => setTimeout(resolve, 1800));
 
   try {
@@ -117,7 +112,6 @@ async function ProjectsSection() {
   }
 }
 
-// Simple design-matching loading skeletons
 const SkeletonCard = ({ title }: { title: string }) => (
   <div style={{ padding: "1.5rem", backgroundColor: "#f8fafc", borderRadius: "10px", border: "1px solid #e2e8f0", animation: "pulse 1.5s infinite" }}>
     <h3 style={{ fontSize: "1.1rem", color: "#94a3b8", marginBottom: "1rem" }}>Loading {title}...</h3>
@@ -133,7 +127,6 @@ export default function DashboardPage() {
       <p style={{ color: "#64748b", marginBottom: "2rem" }}>Progressive streaming rendering using Next.js Suspense boundaries.</p>
       
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "2rem" }}>
-        {/* Wrap each section in a Suspense boundary with a loading fallback */}
         <Suspense fallback={<SkeletonCard title="Users" />}>
           <UsersSection />
         </Suspense>

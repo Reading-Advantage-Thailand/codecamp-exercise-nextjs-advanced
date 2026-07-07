@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-// Import findProject, updateProject, deleteProject from @/lib/store
 import { findProject, updateProject, deleteProject } from "@/lib/store";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-// Implement GET handler — return project by ID, 404 if not found
 export async function GET(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     const projectId = Number(id);
 
-    // Validate if the ID is a valid number
     if (isNaN(projectId)) {
       return NextResponse.json(
         { error: "Invalid project ID format. Must be a number." },
@@ -36,7 +33,6 @@ export async function GET(request: NextRequest, context: RouteContext) {
   }
 }
 
-// Implement PUT handler — update project, validate body, 404 if not found
 export async function PUT(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
@@ -52,15 +48,13 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const body = await request.json();
     const { title, description, status, ownerId } = body;
 
-    // Validate that at least one field is provided for update
-    if (!title && !description && !status && !ownerId) {
+    if (title === undefined && description === undefined && status === undefined && ownerId === undefined) {
       return NextResponse.json(
-        { error: "Validation failed: At least one field (title, description, status, ownerId) must be provided for update." },
+        { error: "Validation failed: At least one field must be provided for update." },
         { status: 400 }
       );
     }
 
-    // Check if project exists before trying to update
     const existingProject = findProject(projectId);
     if (!existingProject) {
       return NextResponse.json(
@@ -69,8 +63,14 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       );
     }
 
-    // Call store function to update the resource
-    const updated = updateProject(projectId, { title, description, status, ownerId });
+    // Build a partial update object containing only the defined fields
+    const updateData: Record<string, any> = {};
+    if (title !== undefined) updateData.title = title;
+    if (description !== undefined) updateData.description = description;
+    if (status !== undefined) updateData.status = status;
+    if (ownerId !== undefined) updateData.ownerId = ownerId;
+
+    const updated = updateProject(projectId, updateData);
     return NextResponse.json(updated, { status: 200 });
 
   } catch (error) {
@@ -81,7 +81,6 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   }
 }
 
-// Implement DELETE handler — delete project, return 204, 404 if not found
 export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
@@ -94,7 +93,6 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
       );
     }
 
-    // Check if the project exists before attempting deletion
     const existingProject = findProject(projectId);
     if (!existingProject) {
       return NextResponse.json(
@@ -103,10 +101,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
       );
     }
 
-    // Call store function to delete
     deleteProject(projectId);
-
-    // Return a 204 No Content response for successful deletion
     return new NextResponse(null, { status: 204 });
 
   } catch (error) {
